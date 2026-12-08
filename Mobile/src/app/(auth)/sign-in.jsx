@@ -1,7 +1,7 @@
-import { View, Text, KeyboardAvoidingView, Platform, TextInput, TouchableOpacity, ScrollView } from 'react-native'
+import { View, Text, KeyboardAvoidingView, Platform, TextInput, TouchableOpacity, ScrollView, Alert } from 'react-native'
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react'
-import { useSignIn } from '@clerk/expo';
+import { useAuth, useSignIn } from '@clerk/expo';
 import { authStyles } from "../../../assets/styles/auth.styles.js"
 import { Image } from 'expo-image'
 import { COLORS } from '../../../constants/colors.js';
@@ -10,8 +10,8 @@ import { Ionicons } from '@expo/vector-icons'
 const SignInScreen = () => {
     const router = useRouter();
 
-    const { signIn, setActive, isLoaded } = useSignIn();
-
+    const { signIn } = useSignIn();
+    const { isLoaded } = useAuth();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
@@ -29,17 +29,24 @@ const SignInScreen = () => {
 
         try {
 
-            const signInAttempt = await signIn.create({
+            const { error } = await signIn.password({
                 identifier: email,
                 password,
             });
 
-            if (signInAttempt.status === "complete") {
-                await setActive({ session: signInAttempt.createdSessionId });
+            if (error) {
+                throw error;
             }
-            else {
-                Alert.alert("Error", "Sign in failed. Please try again.");
-                console.error(JSON.stringify(signInAttempt, null, 2));
+
+            if (signIn.status === "complete") {
+                const { error: finalizeError } = await signIn.finalize();
+
+                if (finalizeError) {
+                    throw finalizeError;
+                }
+
+            } else {
+                Alert.alert("Error", "Sign in could not be completed.");
             }
 
         } catch (err) {
