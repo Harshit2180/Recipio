@@ -8,6 +8,7 @@ import { homeStyles } from '../../../assets/styles/home.styles.js'
 import CategoryFilter from '../../../components/CategoryFilter.jsx';
 import RecipeCard from '../../../components/RecipeCard.jsx';
 import { COLORS } from '../../../constants/colors.js';
+import LoadingSpinner from '../../../components/LoadingSpinner.jsx';
 
 const HomeScreen = () => {
 
@@ -88,7 +89,7 @@ const HomeScreen = () => {
     loadData();
   }, []);
 
-  // if (loading && !refreshing) return <LoadingSpinner message="Loading delicions recipes..." />;
+  if (loading && !refreshing) return <LoadingSpinner message="Loading delicions recipes..." />;
 
   return (
     <View style={homeStyles.container}>

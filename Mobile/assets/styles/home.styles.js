@@ -53,7 +53,7 @@ export const homeStyles = StyleSheet.create({
         height: "100%",
     },
     featuredOverlay: {
-        ...StyleSheet.absoluteFillObject,
+        ...StyleSheet.absoluteFill,
         backgroundColor: "rgba(0,0,0,0.3)",
         justifyContent: "space-between",
         padding: 20,
